@@ -4,7 +4,7 @@ Simple text generation script using Hugging Face transformers.
 
 This script loads a text‑generation pipeline from the transformers library and
 generates text from a user‑provided prompt.  By default it uses the GPT‑2
-model, which is open source and widely available【205737095059162†L229-L239】.
+model, which is open source and widely available.
 
 Usage examples:
 
