@@ -1,76 +1,40 @@
-# Beginner Hugging Face LLM Project
+# GPT-2 Text Generation CLI
 
-This repository is a simple starting point for experimenting with large language models (LLMs) using the
-open‑source [Hugging Face Transformers](https://huggingface.co/docs/transformers/index) library.  It demonstrates
-how to perform basic text generation with a small model and provides a command‑line interface for interacting
-with the model.
+A small Python project for exploring causal language generation with Hugging Face Transformers and PyTorch. It accepts a Hub model ID or a local model directory, tokenizes a prompt, and returns an autoregressive continuation.
 
-## Why GPT‑2?
+## Quick start
 
-The text‑generation pipeline in the Transformers library defaults to the GPT‑2 model.  GPT‑2 is an early
-member of the Generative Pre‑trained Transformer family and remains widely used because it is fully open
-source and relatively lightweight compared to its successors.  According to a 2024 article on text generation
-with Hugging Face, the pipeline defaults to GPT‑2 and you can adjust the length of the generated text by
-providing a `max_length` argument【205737095059162†L229-L239】.
+Requires Python 3.10+. Use an activated virtual environment. On a CPU-only machine, the [PyTorch installer](https://pytorch.org/get-started/locally/) lets you choose a CPU wheel before installing the remaining requirements.
 
-## Getting started
+```bash
+python -m pip install -r requirements.txt
+python main.py "The best way to learn a new programming language is" --max-new-tokens 18
+```
 
-To run the example scripts locally:
+The default is [OpenAI GPT-2 on Hugging Face](https://huggingface.co/openai-community/gpt2). The first run downloads and caches the model. A greedy run returned the following text.
 
-1. **Clone this repository**
-   ```sh
-   git clone https://github.com/your‑username/beginner‑llm‑project.git
-   cd beginner‑llm‑project
-   ```
+> The best way to learn a new programming language is to learn it from a beginner.
+>
+> The best way to learn a new programming language
 
-2. **Create a virtual environment (optional but recommended)**
-   ```sh
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+The token limit can cut the continuation mid-sentence. GPT-2 is a base text-prediction model, and its output can be repetitive or incorrect.
 
-3. **Install the dependencies**
-   ```sh
-   pip install -r requirements.txt
-   ```
+## Options
 
-4. **Run the text generator**
-   ```sh
-   # Generate text from a prompt
-   python main.py "Once upon a time in a city by the sea" --max_length 100
-   ```
+```bash
+python main.py "The archive contained" --model distilgpt2 --max-new-tokens 24 --sample --seed 42
+python main.py "The telescope found" --model ./my-model --local-files-only --completion-only --max-new-tokens 24
+```
 
-   You can also specify a different model from the Hugging Face hub using the `--model` flag.  For example,
-   to try a distilled GPT‑2 variant:
-   ```sh
-   python main.py "Hello, world" --model distilgpt2 --max_length 60
-   ```
+| Option | Behavior |
+| --- | --- |
+| `--max-new-tokens` | Budget for generated tokens |
+| `--max-length` or `--max_length` | Total budget including the prompt. With neither length option, the total budget is 50 |
+| `--sample` and `--seed` | Enable sampling and set its seed |
+| `--revision` | Select a specific Hub revision |
+| `--local-files-only` | Resolve files from disk or the local cache |
+| `--completion-only` | Print only the continuation |
 
-## Files in this repository
+Greedy decoding is the default. The CLI validates the prompt's token budget, checks a declared context limit, and reports model-loading errors on stderr.
 
-| File                  | Purpose                                           |
-|----------------------|-----------------------------------------------------|
-| `main.py`             | Command‑line script for text generation.            |
-| `requirements.txt`    | Lists Python dependencies required for this project. |
-| `README.md`           | Project overview and instructions (this file).      |
-| `.gitignore`          | Ignores typical Python and environment files.       |
-
-## How it works
-
-The `main.py` script uses the `transformers.pipeline` API to load a model and perform text generation.  By
-default, the pipeline will download the GPT‑2 model if you haven't specified another.  The script accepts
-a prompt, an optional model name, and a `max_length` parameter to control how long the generated text should be.
-
-When you run the script, it loads the model on demand and prints the resulting text to the console.  The
-transformers library caches the model locally, so subsequent runs are faster.
-
-## Next steps
-
-This project is intentionally minimal to help you get started quickly.  Once you’re comfortable generating text,
-consider exploring other tasks (such as summarization or translation) or fine‑tuning a model on your own
-dataset.  Hugging Face offers many open models and datasets, and the same `pipeline` API makes it easy
-to experiment.
-
-## License
-
-This project is licensed under the MIT License.  See the [LICENSE](LICENSE) file for details.
+See [LICENSE](LICENSE) for the project's license and the [model card](https://huggingface.co/openai-community/gpt2) for GPT-2's details.
