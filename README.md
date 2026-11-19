@@ -38,3 +38,5 @@ python main.py "The telescope found" --model ./my-model --local-files-only --com
 Greedy decoding is the default. The CLI validates the prompt's token budget, checks a declared context limit, and reports model-loading errors on stderr.
 
 See [LICENSE](LICENSE) for the project's license and the [model card](https://huggingface.co/openai-community/gpt2) for GPT-2's details.
+
+CI checks installation, dependency compatibility, unit tests and CLI examples on Python 3.12 for each push and pull request. You can also run it from the Actions tab.
