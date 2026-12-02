@@ -44,26 +44,22 @@ def continuation_budget(prompt_tokens: int, max_length: int, max_new_tokens: int
     return budget
 
 
-def generate_text(
+def prepare_generation(
     prompt: str,
     model_name: str = DEFAULT_MODEL,
     max_length: int = 50,
     *,
     max_new_tokens: int | None = None,
-    sample: bool = False,
-    seed: int | None = None,
     local_files_only: bool = False,
     revision: str | None = None,
-    completion_only: bool = False,
-) -> str:
-    """Continue a prompt using the model's native tokenizer and PyTorch generation."""
+    cache_dir=None,
+):
     if not prompt.strip():
         raise ValueError("The prompt must contain text")
 
-    import torch
-    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, set_seed
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
-    load_options = {"local_files_only": local_files_only, "trust_remote_code": False}
+    load_options = {"local_files_only": local_files_only, "trust_remote_code": False, "cache_dir": cache_dir}
     if revision is not None:
         load_options["revision"] = revision
     tokenizer = AutoTokenizer.from_pretrained(model_name, **load_options)
@@ -80,7 +76,15 @@ def generate_text(
         raise ValueError(f"Prompt and continuation exceed the model's {limit}-token context window")
 
     model = AutoModelForCausalLM.from_pretrained(model_name, config=config, **load_options).eval()
+    return tokenizer, inputs, budget, model
+
+
+def generate_tokens(tokenizer, inputs, budget: int, model, *, sample: bool = False, seed: int | None = None):
+    import torch
+
     if seed is not None:
+        from transformers import set_seed
+
         set_seed(seed)
     padding = tokenizer.pad_token_id
     if padding is None:
@@ -90,7 +94,28 @@ def generate_text(
             **inputs, max_new_tokens=budget, do_sample=sample, num_beams=1,
             num_return_sequences=1, return_dict_in_generate=False, pad_token_id=padding,
         )
-    completion = tokenizer.decode(sequences[0, prompt_tokens:], skip_special_tokens=True)
+    return sequences[0, inputs["input_ids"].shape[1]:]
+
+
+def generate_text(
+    prompt: str,
+    model_name: str = DEFAULT_MODEL,
+    max_length: int = 50,
+    *,
+    max_new_tokens: int | None = None,
+    sample: bool = False,
+    seed: int | None = None,
+    local_files_only: bool = False,
+    revision: str | None = None,
+    completion_only: bool = False,
+) -> str:
+    """Continue a prompt using the model's native tokenizer and PyTorch generation."""
+    tokenizer, inputs, budget, model = prepare_generation(
+        prompt, model_name, max_length, max_new_tokens=max_new_tokens,
+        local_files_only=local_files_only, revision=revision,
+    )
+    tokens = generate_tokens(tokenizer, inputs, budget, model, sample=sample, seed=seed)
+    completion = tokenizer.decode(tokens, skip_special_tokens=True)
     return completion if completion_only else prompt + completion
 
 
