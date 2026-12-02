@@ -1,0 +1,31 @@
+{
+  "prompt": "The archive contained",
+  "max_new_tokens": 24,
+  "cpu_threads": 2,
+  "repeats": 5,
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "transformers": "4.57.6",
+  "models": [
+    {
+      "model": "openai-community/gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "parameter_count": 124439808,
+      "first_load_including_download_s": 21.534,
+      "cached_load_s": 0.155,
+      "new_tokens": 24,
+      "median_tokens_per_second": 17.9,
+      "completion": " a list of all the files that were deleted from the archive.\n\nThe archive contains a list of all the files"
+    },
+    {
+      "model": "distilbert/distilgpt2",
+      "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+      "parameter_count": 81912576,
+      "first_load_including_download_s": 7.923,
+      "cached_load_s": 0.11,
+      "new_tokens": 24,
+      "median_tokens_per_second": 25.98,
+      "completion": " a list of the most recent releases of the year.\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    }
+  ]
+}
